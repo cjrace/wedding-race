@@ -1509,12 +1509,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mantine/hooks@npm:^9.7.4":
-  version: 9.7.4
-  resolution: "@mantine/hooks@npm:9.7.4"
+"@mantine/hooks@npm:^9.8.2":
+  version: 9.8.2
+  resolution: "@mantine/hooks@npm:9.8.2"
   peerDependencies:
     react: ^19.2.0
-  checksum: 10c0/14c5c9d5d4ce6af69cf837502749bdd23694e62b091e811d9198107bec83310c350231079c1f26964eebe6ddb8345c2ef365ed1dd546e69219187b9ed75131ee
+  checksum: 10c0/cc725bc91779b1c3f8905829ef4258fcd563243169ea1ae4292f63380f705167a34035b69ae0269c137eb1502f5ed4ed45f868c86ca578b06b7e4fcb326a6c91
   languageName: node
   linkType: hard
 
@@ -5942,7 +5942,7 @@ __metadata:
     "@eslint/js": "npm:10.0.1"
     "@jest/globals": "npm:^30.5.2"
     "@mantine/core": "npm:^9.7.4"
-    "@mantine/hooks": "npm:^9.7.4"
+    "@mantine/hooks": "npm:^9.8.2"
     "@neondatabase/serverless": "npm:^1.2.0"
     "@playwright/test": "npm:1.64.1"
     "@tabler/icons-react": "npm:^3.50.0"
