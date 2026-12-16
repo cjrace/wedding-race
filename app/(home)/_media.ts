@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { FilmProps } from "@/components/film";
-import type { Pictures } from "@/components/pagecard";
 
 function slideshow(
   name: string,
@@ -18,35 +17,46 @@ export const miniMoon = slideshow(
   process.env.MINI_MOON_PLAYBACK_ID,
 );
 
-export function extraVideos(env: typeof process.env) {
-  const { HIGHLIGHTS_PLAYBACK_ID, HIGHLIGHTS_DURATION, VIDEO_FOLDER_URL } = env;
-  const highlights: FilmProps | undefined =
-    HIGHLIGHTS_PLAYBACK_ID && HIGHLIGHTS_DURATION
-      ? {
-          title: "Wedding highlights",
-          poster: "/memories/highlights.webp",
-          portraitStills:
-            env.HIGHLIGHTS_ORIENTATION === "portrait"
-              ? [
-                  "/memories/highlights-left.webp",
-                  "/memories/highlights-right.webp",
-                ]
-              : undefined,
-          duration: HIGHLIGHTS_DURATION,
-          source: { playbackId: HIGHLIGHTS_PLAYBACK_ID },
-        }
-      : undefined;
-  const folder = VIDEO_FOLDER_URL
-    ? {
-        title: "The full video gallery",
-        description: "Watch the speeches, first dance and more on Google Drive",
-        link: VIDEO_FOLDER_URL,
-        images: [
-          "/memories/clip-1.webp",
-          "/memories/clip-2.webp",
-          "/memories/clip-3.webp",
-        ] as Pictures,
-      }
-    : undefined;
-  return { highlights, folder };
+export function weddingHighlights(
+  env: typeof process.env,
+): FilmProps | undefined {
+  const { HIGHLIGHTS_PLAYBACK_ID, HIGHLIGHTS_DURATION } = env;
+  if (!HIGHLIGHTS_PLAYBACK_ID || !HIGHLIGHTS_DURATION) return;
+  return {
+    title: "Wedding highlights",
+    poster: "/memories/highlights.webp",
+    portraitStills:
+      env.HIGHLIGHTS_ORIENTATION === "portrait"
+        ? ["/memories/highlights-left.webp", "/memories/highlights-right.webp"]
+        : undefined,
+    duration: HIGHLIGHTS_DURATION,
+    source: { playbackId: HIGHLIGHTS_PLAYBACK_ID },
+  };
 }
+
+export const videoAlbums = [
+  {
+    title: "Getting ready",
+    cover: "/memories/getting-ready.jpg",
+    count: 81,
+    link: "https://photos.app.goo.gl/b92NuHKJ1XZ2dXYU7",
+  },
+  {
+    title: "Ceremony and reception",
+    cover: "/memories/ceremony.jpg",
+    count: 50,
+    link: "https://photos.app.goo.gl/AEpwAW65nKqn8cb47",
+  },
+  {
+    title: "The speeches",
+    cover: "/memories/speeches.jpg",
+    count: 4,
+    link: "https://photos.app.goo.gl/uweqJsxL48PS24YE8",
+  },
+  {
+    title: "First dance and cake cutting",
+    cover: "/memories/first-dance.jpg",
+    count: 2,
+    link: "https://photos.app.goo.gl/tzQZgYkt353Zkkxj9",
+  },
+];

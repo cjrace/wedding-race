@@ -1,7 +1,7 @@
 import { fireEvent } from "@testing-library/react";
 import { render } from "../../test-utils";
 import Film, { FilmGroup } from "../film";
-import { extraVideos } from "@/app/(home)/_media";
+import { weddingHighlights } from "@/app/(home)/_media";
 const props = {
   title: "Our wedding day",
   duration: "3:08",
@@ -47,28 +47,16 @@ it("restores the previous cover when switching between a local preview and Mux",
   expect(container.querySelector("video")).toHaveFocus();
 });
 
-it("supports either of Molly's items arriving first", () => {
+it("requires a playback ID and duration to show the highlights", () => {
   const env = {
     ...process.env,
-    VIDEO_FOLDER_URL: "",
-    HIGHLIGHTS_PLAYBACK_ID: "",
-    HIGHLIGHTS_DURATION: "",
-  };
-  expect(extraVideos(env)).toEqual({
-    folder: undefined,
-    highlights: undefined,
-  });
-  const { folder, highlights } = extraVideos({
-    ...env,
-    VIDEO_FOLDER_URL: "https://drive.google.com/test",
-  });
-  expect(folder?.link).toBe("https://drive.google.com/test");
-  expect(highlights).toBeUndefined();
-  const film = extraVideos({
-    ...env,
     HIGHLIGHTS_PLAYBACK_ID: "abc",
-    HIGHLIGHTS_DURATION: "3:02",
-  });
-  expect(film.highlights?.source).toEqual({ playbackId: "abc" });
-  expect(film.folder).toBeUndefined();
+    HIGHLIGHTS_DURATION: "3:33",
+  };
+  expect(
+    weddingHighlights({ ...env, HIGHLIGHTS_PLAYBACK_ID: "" }),
+  ).toBeUndefined();
+  expect(
+    weddingHighlights({ ...env, HIGHLIGHTS_DURATION: "" }),
+  ).toBeUndefined();
 });

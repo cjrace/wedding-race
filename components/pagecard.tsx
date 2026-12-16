@@ -2,14 +2,13 @@ import Image from "next/image";
 import { IconArrowUpRight } from "@tabler/icons-react";
 import styles from "@/styles/homepage.module.css";
 
-export type Pictures = [string, string, string];
+export type Pictures = [string] | [string, string, string];
 
 interface PageCardProps {
   images: Pictures;
   title: string;
   description: string;
   link: string;
-  filmstrip?: boolean;
 }
 
 export default function PageCard({
@@ -17,11 +16,11 @@ export default function PageCard({
   title,
   description,
   link,
-  filmstrip,
 }: PageCardProps) {
+  const single = images.length === 1;
   return (
     <a className={styles.card} href={link}>
-      <div className={filmstrip ? styles.filmstrip : styles.collage}>
+      <div className={single ? styles.albumCover : styles.collage}>
         {images.map((image, index) => (
           <div key={image}>
             <Image
@@ -29,8 +28,8 @@ export default function PageCard({
               alt=""
               fill
               sizes={
-                filmstrip
-                  ? "33vw"
+                single
+                  ? "(max-width: 760px) 46vw, (max-width: 1000px) 22vw, 222px"
                   : index === 0
                     ? "(max-width: 680px) 56vw, 270px"
                     : "(max-width: 680px) 38vw, 180px"

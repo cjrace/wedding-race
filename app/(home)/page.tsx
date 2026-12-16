@@ -4,7 +4,7 @@ import Film, { FilmGroup } from "@/components/film";
 import PageCard from "@/components/pagecard";
 import ConfettiButton from "@/components/confettibutton";
 import styles from "@/styles/homepage.module.css";
-import { wedding, miniMoon, extraVideos } from "./_media";
+import { wedding, miniMoon, weddingHighlights, videoAlbums } from "./_media";
 
 function PhotographyCredit() {
   return (
@@ -16,13 +16,13 @@ function PhotographyCredit() {
 }
 
 export default function HomePage() {
-  const { highlights, folder } = extraVideos(process.env);
+  const highlights = weddingHighlights(process.env);
   return (
     <FilmGroup>
       <div className={styles.page}>
         <header className={styles.intro}>
           <nav className={styles.jumpLinks} aria-label="On this page">
-            {(highlights || folder) && <a href="#videos">Videos</a>}
+            <a href="#videos">Videos</a>
             {wedding && <a href="#our-day">Photo montage</a>}
             <a href="#photos">Albums</a>
             <a href="#trip">Mini-moon</a>
@@ -46,21 +46,34 @@ export default function HomePage() {
           <ConfettiButton />
         </header>
 
-        {(highlights || folder) && (
-          <section aria-labelledby="videos">
-            <h2 id="videos">
-              {folder ? "Wedding videos" : "Wedding highlights"}
-            </h2>
-            {highlights && <Film {...highlights} />}
-            {folder && <PageCard {...folder} filmstrip />}
-            <p className={styles.credit}>
-              {folder ? "Wedding videos" : "Video"} by Molly Hawker of{" "}
-              <a href="https://www.everymomentcaptured.co.uk/">
-                Every Moment Captured
-              </a>
-            </p>
-          </section>
-        )}
+        <section aria-labelledby="videos">
+          <h2 id="videos">Wedding videos</h2>
+          {highlights && <Film {...highlights} />}
+          <p className={styles.albumIntro} id="video-albums">
+            Watch the clips on Google Photos
+          </p>
+          <div
+            className={styles.videoAlbums}
+            role="group"
+            aria-labelledby="video-albums"
+          >
+            {videoAlbums.map(({ title, link, cover, count }) => (
+              <PageCard
+                key={link}
+                title={title}
+                link={link}
+                images={[cover]}
+                description={`${count} videos`}
+              />
+            ))}
+          </div>
+          <p className={styles.credit}>
+            Wedding videos by Molly Hawker of{" "}
+            <a href="https://www.everymomentcaptured.co.uk/">
+              Every Moment Captured
+            </a>
+          </p>
+        </section>
 
         {wedding && (
           <section aria-labelledby="our-day">
@@ -120,7 +133,7 @@ export default function HomePage() {
             <p>
               We had a brilliant time on our mini-moon, starting with a couple
               of nights in York, where we squeezed in two escape rooms,
-              chocolate making and probably a bit too much gin tasting!
+              chocolate making and many, many gins!
             </p>
             <p>
               We then picked up Lola for trips to The Deep and Yorkshire

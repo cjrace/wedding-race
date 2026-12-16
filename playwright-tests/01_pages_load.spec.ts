@@ -135,6 +135,34 @@ test("replays the original custom ConfettiPage effect on request", async ({
   await expect(page.locator("html")).toHaveAttribute("data-plays", "2");
 });
 
+test("links to the four Google Photos video albums in wedding day order", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const albums = page
+    .getByRole("group", { name: /Google Photos/ })
+    .getByRole("link");
+  const expected = [
+    ["Getting ready 81 videos", "b92NuHKJ1XZ2dXYU7"],
+    ["Ceremony and reception 50 videos", "AEpwAW65nKqn8cb47"],
+    ["The speeches 4 videos", "uweqJsxL48PS24YE8"],
+    ["First dance and cake cutting 2 videos", "tzQZgYkt353Zkkxj9"],
+  ];
+  await expect(albums).toHaveCount(expected.length);
+  for (const [index, [name, id]] of expected.entries()) {
+    await expect(albums.nth(index)).toHaveAccessibleName(name);
+    await expect(albums.nth(index)).toHaveAttribute(
+      "href",
+      `https://photos.app.goo.gl/${id}`,
+    );
+  }
+  const columns = await albums.evaluateAll(
+    (links) =>
+      new Set(links.map((link) => link.getBoundingClientRect().left)).size,
+  );
+  expect(columns).toBe(page.viewportSize()!.width <= 760 ? 2 : 4);
+});
+
 test("loads one film at a time and restores the previous cover", async ({
   page,
 }) => {
@@ -149,11 +177,6 @@ test("loads one film at a time and restores the previous cover", async ({
     await expect(
       page.getByRole("button", { name: /Play Wedding highlights/ }),
     ).toBeVisible();
-  }
-  if (process.env.VIDEO_FOLDER_URL) {
-    await expect(
-      page.getByRole("link", { name: /The full video gallery/ }),
-    ).toHaveAttribute("href", process.env.VIDEO_FOLDER_URL);
   }
   if (
     process.env.WEDDING_PLAYBACK_ID ||

@@ -5,3 +5,4 @@
 public/* -text
 public/images/* -text
 public/memories/*.webp -text
+public/memories/*.jpg -text

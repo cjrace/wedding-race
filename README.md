@@ -15,12 +15,13 @@ For local review, put the two films in `public/preview/wedding.mp4` and `public/
 
 Set the public Mux playback IDs in Vercel for Preview and Production before building. For local testing, copy the settings from `.env.example` into `.env.local`. Playback IDs take precedence over local files. The page hides missing films and loads each player on demand. Starting another film returns the previous one to its cover.
 
-| Item               | Settings                                                                                 | Images under `public/memories/`             |
-| ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Wedding slideshow  | `WEDDING_PLAYBACK_ID`                                                                    | `wedding.webp`                              |
-| Mini-moon          | `MINI_MOON_PLAYBACK_ID`                                                                  | `mini-moon.webp`                            |
-| Molly’s highlights | `HIGHLIGHTS_PLAYBACK_ID` and `HIGHLIGHTS_DURATION` (minutes and seconds)                 | `highlights.webp`                           |
-| More videos        | `VIDEO_FOLDER_URL` for a Google Drive folder with viewer access for anyone with the link | `clip-1.webp`, `clip-2.webp`, `clip-3.webp` |
+| Item               | Settings                                                                 | Images under `public/memories/` |
+| ------------------ | ------------------------------------------------------------------------ | ------------------------------- |
+| Wedding slideshow  | `WEDDING_PLAYBACK_ID`                                                    | `wedding.webp`                  |
+| Mini-moon          | `MINI_MOON_PLAYBACK_ID`                                                  | `mini-moon.webp`                |
+| Molly’s highlights | `HIGHLIGHTS_PLAYBACK_ID` and `HIGHLIGHTS_DURATION` (minutes and seconds) | `highlights.webp`               |
+
+The four video albums link directly to Google Photos. Their links, covers and video counts are in `app/(home)/_media.ts`. Update the counts if the albums change.
 
 For a vertical highlights film, set `HIGHLIGHTS_ORIENTATION=portrait`. Use three 9:16 frames from the clip. The centre frame is `highlights.webp`, with `highlights-left.webp` and `highlights-right.webp` either side on larger screens. For a horizontal replacement, set `HIGHLIGHTS_ORIENTATION=landscape` and use one 16:9 cover.
 
