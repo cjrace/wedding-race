@@ -22,7 +22,7 @@ export default function HomePage() {
       <div className={styles.page}>
         <header className={styles.intro}>
           <nav className={styles.jumpLinks} aria-label="On this page">
-            <a href="#videos">Videos</a>
+            <a href="#videos">Snippets</a>
             {wedding && <a href="#our-day">Photo montage</a>}
             <a href="#photos">Albums</a>
             <a href="#trip">Mini-moon</a>
@@ -47,28 +47,30 @@ export default function HomePage() {
         </header>
 
         <section aria-labelledby="videos">
-          <h2 id="videos">Wedding videos</h2>
+          <h2 id="videos">Wedding snippets</h2>
           {highlights && <Film {...highlights} />}
           <p className={styles.albumIntro} id="video-albums">
-            Watch the clips on Google Photos
+            We had a content creator, Molly from Every Moment Captured, filming
+            short video snippets of the day as it happened, rather than one long
+            wedding film. Tap an album below to watch them on Google Photos.
           </p>
           <div
             className={styles.videoAlbums}
             role="group"
             aria-labelledby="video-albums"
           >
-            {videoAlbums.map(({ title, link, cover, count }) => (
+            {videoAlbums.map(({ title, link, cover, description }) => (
               <PageCard
                 key={link}
                 title={title}
                 link={link}
                 images={[cover]}
-                description={`${count} videos`}
+                description={description}
               />
             ))}
           </div>
           <p className={styles.credit}>
-            Wedding videos by Molly Hawker of{" "}
+            Filmed by Molly Hawker of{" "}
             <a href="https://www.everymomentcaptured.co.uk/">
               Every Moment Captured
             </a>
