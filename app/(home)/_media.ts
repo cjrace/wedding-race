@@ -44,7 +44,7 @@ export const videoAlbums = [
   {
     title: "Ceremony and reception",
     cover: "/memories/ceremony.jpg",
-    count: 50,
+    count: 307,
     link: "https://photos.app.goo.gl/AEpwAW65nKqn8cb47",
   },
   {

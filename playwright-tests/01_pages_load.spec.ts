@@ -164,7 +164,7 @@ test("links to the four Google Photos video albums in wedding day order", async 
     .getByRole("link");
   const expected = [
     ["Getting ready 81 videos", "b92NuHKJ1XZ2dXYU7"],
-    ["Ceremony and reception 50 videos", "AEpwAW65nKqn8cb47"],
+    ["Ceremony and reception 307 videos", "AEpwAW65nKqn8cb47"],
     ["The speeches 4 videos", "uweqJsxL48PS24YE8"],
     ["First dance and cake cutting 2 videos", "tzQZgYkt353Zkkxj9"],
   ];
