@@ -10,7 +10,7 @@ afterEach(() => {
 it("keeps the four albums and credit available without the highlights film", () => {
   process.env = { ...originalEnv, HIGHLIGHTS_PLAYBACK_ID: "" };
   const { getByRole, queryByRole, getByText } = render(<HomePage />);
-  expect(getByRole("link", { name: "Videos" })).toHaveAttribute(
+  expect(getByRole("link", { name: "Snippets" })).toHaveAttribute(
     "href",
     "#videos",
   );
@@ -37,7 +37,7 @@ it.each([
       HIGHLIGHTS_ORIENTATION: orientation,
     };
     const { getByRole, getByTitle } = render(<HomePage />);
-    const section = getByRole("region", { name: "Wedding videos" });
+    const section = getByRole("region", { name: "Wedding snippets" });
     expect(section.querySelectorAll("img")).toHaveLength(stills + 4);
     expect(section.querySelectorAll("button")).toHaveLength(1);
     fireEvent.click(
