@@ -235,6 +235,25 @@ test("loads one film at a time and restores the previous cover", async ({
   }
 });
 
+test("films fit the screen on a phone held sideways", async ({ page }) => {
+  for (const viewport of [
+    { width: 667, height: 375 },
+    { width: 844, height: 390 },
+    { width: 932, height: 430 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    for (const film of await page
+      .getByRole("button", { name: /^Play / })
+      .all()) {
+      await film.scrollIntoViewIfNeeded();
+      const box = (await film.boundingBox())!;
+      expect(box.height).toBeLessThanOrEqual(viewport.height * 0.9 + 1);
+      expect(box.width).toBeLessThanOrEqual(viewport.width);
+    }
+  }
+});
+
 test("old links redirect directly home without invite details", async ({
   request,
 }) => {
