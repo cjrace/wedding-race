@@ -77,6 +77,26 @@ test("shows the closing page and the two distinct albums", async ({ page }) => {
   ).toBe(true);
 });
 
+test("shared links show the preview image", async ({ page, request }) => {
+  await page.goto("/");
+  const image = page.locator('meta[property="og:image"]');
+  await expect(image).toHaveAttribute("content", /^https?:.*opengraph-image/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    "content",
+    /^https?:.*opengraph-image/,
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    "content",
+    "summary_large_image",
+  );
+  const url = new URL((await image.getAttribute("content"))!);
+  const response = await request.get(url.pathname + url.search);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("image/jpeg");
+  // WhatsApp can drop larger preview images.
+  expect((await response.body()).length).toBeLessThan(300_000);
+});
+
 test("the shortcuts match the available sections in reading order", async ({
   page,
 }) => {
