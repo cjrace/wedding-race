@@ -1,7 +1,6 @@
 name: Automated tests
 permissions:
   contents: read
-  pull-requests: write
 
 on:
   push:
@@ -12,6 +11,13 @@ jobs:
   automated-test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    # Exercise the complete page without contacting Mux.
+    env:
+      WEDDING_PLAYBACK_ID: test-wedding
+      MINI_MOON_PLAYBACK_ID: test-trip
+      HIGHLIGHTS_PLAYBACK_ID: test-highlights
+      HIGHLIGHTS_DURATION: "3:33"
+      HIGHLIGHTS_ORIENTATION: portrait
 
     steps:
       - uses: actions/checkout@v4

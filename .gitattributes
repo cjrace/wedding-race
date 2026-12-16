@@ -4,3 +4,5 @@
 # Declare special files that shouldn't be forced to LF line endings
 public/* -text
 public/images/* -text
+public/memories/*.webp -text
+public/memories/*.jpg -text

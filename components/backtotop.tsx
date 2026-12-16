@@ -1,14 +1,15 @@
 "use client";
 
 import { useWindowScroll } from "@mantine/hooks";
-import { Button, Transition, rem, Affix, Text } from "@mantine/core";
+import { Button, Transition, rem, Text } from "@mantine/core";
 import { IconArrowUp } from "@tabler/icons-react";
+import styles from "@/styles/homepage.module.css";
 
 const BackToTop: React.FC = () => {
   const [scroll, scrollTo] = useWindowScroll();
 
   return (
-    <Affix position={{ bottom: 20, right: 20 }}>
+    <div className={styles.backToTop}>
       <Transition transition="slide-up" mounted={scroll.y > 0}>
         {(transitionStyles) => (
           <Button
@@ -24,7 +25,7 @@ const BackToTop: React.FC = () => {
           </Button>
         )}
       </Transition>
-    </Affix>
+    </div>
   );
 };
 
