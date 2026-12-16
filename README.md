@@ -3,7 +3,7 @@
 
 # Wedding Race
 
-Laura and Cam’s wedding films, albums and mini-moon. Old invitations redirect to the homepage. Anyone with the link can view it. The page asks search engines to leave it out of their results. The album links are also visible in this public repository, so anyone who finds them here can open the albums.
+The final version of our wedding website, reflecting back on the day itself. Old invitations redirect to the homepage.
 
 ## Running locally
 
@@ -24,10 +24,6 @@ Set the public Mux playback IDs in Vercel for Preview and Production before buil
 The four video albums link directly to Google Photos. Their links, covers and video counts are in `app/(home)/_media.ts`. Update the counts if the albums change.
 
 For a vertical highlights film, set `HIGHLIGHTS_ORIENTATION=portrait`. Use three 9:16 frames from the clip. The centre frame is `highlights.webp`, with `highlights-left.webp` and `highlights-right.webp` either side on larger screens. For a horizontal replacement, set `HIGHLIGHTS_ORIENTATION=landscape` and use one 16:9 cover.
-
-When changing films, update the playback ID, duration and matching images before rebuilding. Check playback, credits and sharing while signed out.
-
-The wedding photo montage uses an excerpt from _Heavenly_ by Cigarettes After Sex. The mini-moon film uses [Just Keep Walking](https://mixkit.co/free-stock-music/indie-pop/#:~:text=Just%20Keep%20Walking) by Michael Ramir C. from Mixkit.
 
 ## Tests
 
