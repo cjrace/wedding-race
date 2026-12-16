@@ -28,7 +28,7 @@ class ResizeObserver {
 
 window.ResizeObserver = ResizeObserver;
 
-// Mantine animates AppShell collapse and Transition status changes via RAF /
+// Mantine animates Transition status changes via RAF /
 // setTimeout callbacks that fire after React's act scope has closed. The state
 // updates are harmless (the library is the one driving them) but they emit
 // "not wrapped in act(...)" warnings under React 19 + jsdom. Suppress only
@@ -37,10 +37,7 @@ window.ResizeObserver = ResizeObserver;
 //
 // React calls `console.error("An update to %s inside a test...", componentName)`
 // with the component name in args[1] — see react-dom-client.development.js.
-const ALLOWED_ACT_COMPONENTS = new Set([
-  "@mantine/core/Transition",
-  "@mantine/core/AppShell",
-]);
+const ALLOWED_ACT_COMPONENTS = new Set(["@mantine/core/Transition"]);
 
 const originalConsoleError = console.error;
 console.error = (...args) => {

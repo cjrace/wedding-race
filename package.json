@@ -1,5 +1,5 @@
 {
-  "name": "mantine-minimal-next-template",
+  "name": "wedding-race",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,16 +15,12 @@
     "@mantine/core": "^9.8.2",
     "@mantine/hooks": "^9.8.2",
     "@tabler/icons-react": "^3.50.0",
-    "minimatch": "^11.0.8",
     "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sharp": "^0.35.5",
-    "tar": "^8.0.2"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@jest/globals": "^30.5.2",
     "@playwright/test": "1.64.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
@@ -50,8 +46,6 @@
     "postcss-preset-mantine": "^1.18.0",
     "postcss-simple-vars": "^7.0.1",
     "prettier": "^3.10.1",
-    "ts-jest": "^29.4.15",
-    "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   },
   "packageManager": "yarn@4.12.0",

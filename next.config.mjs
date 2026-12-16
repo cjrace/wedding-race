@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   experimental: {
+    // Dependabot handles upgrades, so keep these reminders out of AGENTS.md.
+    agentUpgrade: false,
     optimizePackageImports: [
       "@mantine/core",
       "@mantine/hooks",

@@ -20,7 +20,6 @@ const theme: MantineThemeOverride = {
   colors: {
     myColor,
   },
-  headings: {},
   components: {
     Text: {
       styles: {
@@ -33,20 +32,6 @@ const theme: MantineThemeOverride = {
       styles: {
         root: {
           padding: "10px 30px",
-        },
-      },
-    },
-    Anchor: {
-      styles: {
-        root: {
-          color: myColor[2],
-        },
-      },
-    },
-    TextInput: {
-      styles: {
-        root: {
-          padding: "5px 22px",
         },
       },
     },
