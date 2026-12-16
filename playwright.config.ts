@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const port = "3179";
+const baseURL = `http://127.0.0.1:${port}/`;
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -26,7 +29,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: "http://localhost:3000/",
+    baseURL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: "on-first-retry",
@@ -68,13 +71,12 @@ export default defineConfig({
   webServer: {
     /* Using this instead of next start to complement the output: standalone in next.config.mjs */
     command: "node .next/standalone/server.js",
-    url: "http://127.0.0.1:3000",
-    reuseExistingServer: !process.env.CI,
-    /* Override HOSTNAME so the server binds to 0.0.0.0 rather than the shell's HOSTNAME env var
-       (Git Bash on Windows sets HOSTNAME to the machine name which resolves to an IPv6 address,
-       causing the 127.0.0.1 health-check to fail and Playwright to time out) */
+    url: baseURL,
+    // Always test this build, even if another project has a dev server running.
+    reuseExistingServer: false,
     env: {
-      HOSTNAME: "0.0.0.0",
+      HOSTNAME: "127.0.0.1",
+      PORT: port,
     },
   },
 });

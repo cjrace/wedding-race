@@ -1,14 +1,24 @@
-/* Default styling for larger screens */
 body {
-  max-width: 1000px;
-  margin: 0 auto; /* Center the body content */
-  padding: 0 20px; /* Add some padding for spacing */
+  --paper: #211f20;
+  --ink: #fff4eb;
+  --muted: #d8cbc3;
+  --peach: #ffb99f;
+  --line: #574743;
+  color: var(--ink);
+  background: var(--paper);
+  margin: 0;
+  overflow-x: clip;
 }
-
-/* Styling for smaller screens */
-@media (max-width: 768px) {
-  body {
-    max-width: 100%; /* Make the body full width */
-    padding: 0 10px; /* Adjust padding for smaller screens */
-  }
+:focus-visible {
+  outline: 3px solid var(--peach);
+  outline-offset: 5px;
+}
+a {
+  color: var(--peach);
+  text-underline-offset: 0.2em;
+}
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 0 clamp(16px, 4vw, 32px);
 }

@@ -91,3 +91,6 @@
 
 # Next
 next-env.d.ts
+
+# Local film previews. Use Mux for published playback.
+/public/preview/

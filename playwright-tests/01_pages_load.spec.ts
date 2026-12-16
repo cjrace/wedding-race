@@ -1,70 +1,220 @@
-import { test, expect } from "@playwright/test";
-import { pages } from "../components/pageshell";
+import { test, expect, type Page } from "@playwright/test";
+import { existsSync } from "node:fs";
 
-test("has title", async ({ page }) => {
-  await page.goto("/");
-
-  await expect(page).toHaveTitle("Wedding Race");
-  await expect(page.locator("text=Laura")).toBeVisible();
-  await expect(page.locator("text=Cam")).toBeVisible();
-});
-
-test("has navbar", async ({ page }) => {
-  await page.goto("/");
-
-  await expect(page.locator("nav")).toHaveText(
-    pages.map((p) => p.label).join(""),
+// Serve the local build under the wedding hostname and stub the external script.
+async function openWeddingSite(page: Page) {
+  const origin = "https://www.wedding-race.com";
+  await page.route(origin + "/**", async (route) => {
+    // Lazy images can be cancelled while the local server prepares them.
+    if (route.request().resourceType() === "image") {
+      return route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+      });
+    }
+    const url = new URL(route.request().url());
+    const response = await page.request.get(url.pathname + url.search);
+    await route.fulfill({ response });
+  });
+  await page.route("https://run.confettipage.com/here.js", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `window.ConfettiPage = { play() {
+        const root = document.documentElement;
+        root.dataset.plays = Number(root.dataset.plays || 0) + 1;
+      }};`,
+    }),
   );
+  await page.goto(origin);
+}
+
+test.afterEach(async ({ page }) => {
+  // Let any outstanding local responses finish before Playwright closes the page.
+  await page.unrouteAll({ behavior: "wait" });
 });
 
-test("can navigate through each page", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Mobile navigation is covered by the burger test");
+test("preview hosts do not load the domain-restricted confetti script", async ({
+  page,
+}) => {
   await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Confetti on the live site only" }),
+  ).toBeDisabled();
+  await expect(page.locator("script[data-confetticode]")).toHaveCount(0);
+});
 
-  for (const { label } of pages) {
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: label, exact: true })
-      .click();
-    await expect(page.locator("body")).toContainText(label);
-    await page.goto("/");
+test("shows the closing page and the two distinct albums", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Wedding Race");
+  await expect(page.locator("meta[name=robots]")).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Laura and Cam",
+  );
+  await expect(
+    page.getByRole("link", { name: /The wedding album/ }),
+  ).toHaveAttribute("href", "https://photos.app.goo.gl/gc5vdaCYwy3npfW78");
+  await expect(
+    page.getByRole("link", { name: /Through your eyes.*add yours/ }),
+  ).toHaveAttribute("href", "https://photos.app.goo.gl/GvyQND53UQbxKsAA6");
+  await expect(
+    page.getByText(
+      "From Hull to Doncaster, and all the way to Hartlepool, we made sure Lola saw the finest parts of the country!",
+    ),
+  ).toBeVisible();
+  const photos = page.getByRole("region", { name: "The photographs" });
+  await expect(
+    photos.getByRole("link", { name: "Scott Carney Photography" }),
+  ).toHaveAttribute("href", "https://scottcarneyphotography.com/");
+  await expect(photos.getByRole("link", { name: /add yours/ })).toHaveCount(1);
+  await expect(page.getByText("Guest Information")).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+
+test("the shortcuts match the available sections in reading order", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "On this page" });
+  await expect(navigation).toBeInViewport({ ratio: 1 });
+  const links = navigation.getByRole("link");
+  const targets = await links.evaluateAll((items) =>
+    items.map((link) => link.getAttribute("href")),
+  );
+  const headings = await page
+    .locator("main section > h2")
+    .evaluateAll((items) => items.map(({ id }) => "#" + id));
+  expect(targets).toEqual(headings);
+  expect(targets.slice(-2)).toEqual(["#photos", "#trip"]);
+  if (targets.includes("#our-day")) {
+    expect(targets.at(-3)).toBe("#our-day");
+  }
+  for (const [index, target] of headings.entries()) {
+    await links.nth(index).click();
+    await expect(page.locator(target)).toBeInViewport();
   }
 });
 
-test("can navigate using burger", async ({ page }) => {
+test("confetti responds to the keyboard and respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openWeddingSite(page);
+  const confetti = page.getByRole("button", { name: /confetti/i });
+  await expect(confetti).toBeEnabled();
+  await confetti.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Another handful!" }),
+  ).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-plays");
+});
+
+test("replays the original custom ConfettiPage effect on request", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openWeddingSite(page);
+  const script = page.locator(
+    'script[src="https://run.confettipage.com/here.js"]',
+  );
+  await expect(script).toHaveAttribute("data-trigger", "custom");
+  await expect(script).toHaveAttribute(
+    "data-confetticode",
+    /^U2FsdGVkX19hqXvA5xDZGLUX/,
+  );
+  await expect(page.locator("html")).not.toHaveAttribute("data-plays");
+  await page.getByRole("button", { name: /confetti/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-plays", "1");
+  await page.getByRole("button", { name: "Another handful!" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-plays", "2");
+});
+
+test("loads one film at a time and restores the previous cover", async ({
+  page,
+}) => {
+  await page.route("https://player.mux.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Player" }),
+  );
   await page.goto("/");
-
-  /* Go to a mobile viewport */
-  await page.setViewportSize({ width: 375, height: 667 });
-
-  for (const { label } of pages) {
-    const burgerButton = page.getByRole("banner").getByRole("button");
-    await burgerButton.waitFor({ state: "visible" });
-    await burgerButton.click({ force: true });
-    await page
-      .getByRole("navigation")
-      .getByRole("link", { name: label, exact: true })
-      .click();
-    await expect(page.locator("body")).toContainText(label);
-    await page.goto("/");
-    await page.setViewportSize({ width: 375, height: 667 });
+  const players = page.locator("video, iframe");
+  await expect(players).toHaveCount(0);
+  const play = page.getByRole("button", { name: /^Play / });
+  if (process.env.HIGHLIGHTS_PLAYBACK_ID && process.env.HIGHLIGHTS_DURATION) {
+    await expect(
+      page.getByRole("button", { name: /Play Wedding highlights/ }),
+    ).toBeVisible();
+  }
+  if (process.env.VIDEO_FOLDER_URL) {
+    await expect(
+      page.getByRole("link", { name: /The full video gallery/ }),
+    ).toHaveAttribute("href", process.env.VIDEO_FOLDER_URL);
+  }
+  if (
+    process.env.WEDDING_PLAYBACK_ID ||
+    existsSync("public/preview/wedding.mp4")
+  ) {
+    await expect(
+      page.getByRole("button", { name: /Play Our wedding day/ }),
+    ).toBeVisible();
+  }
+  if (
+    process.env.MINI_MOON_PLAYBACK_ID ||
+    existsSync("public/preview/mini-moon.mp4")
+  ) {
+    await expect(
+      page.getByRole("button", { name: /Play Our mini-moon/ }),
+    ).toBeVisible();
+  }
+  const labels = await play.evaluateAll((buttons) =>
+    buttons.map((button) => button.getAttribute("aria-label")!),
+  );
+  const size = (element: Element) => [
+    element.clientWidth,
+    element.clientHeight,
+  ];
+  if (labels.length > 1) labels.push(labels[0]);
+  let previous;
+  for (const name of labels) {
+    const button = page.getByRole("button", { name, exact: true });
+    const cover = await button.evaluate(size);
+    await button.click();
+    await expect(players).toHaveCount(1);
+    await expect(button).toHaveCount(0);
+    if (previous) await expect(previous).toBeVisible();
+    expect(await players.evaluate(size)).toEqual(cover);
+    previous = button;
   }
 });
 
-test("redirects /rsvp to /guest-information", async ({ page }) => {
-  const response = await page.goto("/rsvp");
-  expect(response?.request().redirectedFrom()?.url()).toContain("/rsvp");
-  expect(page.url()).toContain("/guest-information");
+test("old links redirect directly home without invite details", async ({
+  request,
+}) => {
+  for (const path of [
+    "rsvp",
+    "rsvp/abc",
+    "guest-information",
+    "guest-information/abc",
+    "venue",
+    "faqs",
+  ]) {
+    const response = await request.get("/" + path + "?source=email&code=abc", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(308);
+    const location = new URL(response.headers().location, response.url());
+    expect(location.pathname + location.search).toBe("/");
+  }
 });
 
-test("redirects /faqs to /guest-information", async ({ page }) => {
-  const response = await page.goto("/faqs");
-  expect(response?.request().redirectedFrom()?.url()).toContain("/faqs");
-  expect(page.url()).toContain("/guest-information");
-});
-
-test("redirects /venue to /guest-information", async ({ page }) => {
-  const response = await page.goto("/venue");
-  expect(response?.request().redirectedFrom()?.url()).toContain("/venue");
-  expect(page.url()).toContain("/guest-information");
+test("the old APIs no longer accept submissions", async ({ request }) => {
+  for (const path of ["checkInvite", "spotify-add"]) {
+    const response = await request.post("/api/" + path, { data: {} });
+    expect([404, 405]).toContain(response.status());
+  }
 });

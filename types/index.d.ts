@@ -1,6 +1,6 @@
 export {};
 declare global {
   interface Window {
-    ConfettiPage: any;
+    ConfettiPage: { play(): void };
   }
 }

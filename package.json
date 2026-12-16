@@ -6,15 +6,14 @@
     "dev": "next dev",
     "build": "next build && node scripts/copy-standalone-assets.mjs",
     "start": "node .next/standalone/server.js",
-    "lint": "eslint app components styles types",
+    "lint": "eslint app components proxy.ts",
     "pretty": "prettier . --write",
-    "test": "prettier . --write && eslint app components styles types && jest && yarn build && playwright test",
+    "test": "prettier . --write && eslint app components proxy.ts && jest && yarn build && playwright test",
     "prepare": "husky"
   },
   "dependencies": {
     "@mantine/core": "^9.8.2",
     "@mantine/hooks": "^9.8.2",
-    "@neondatabase/serverless": "^1.2.0",
     "@tabler/icons-react": "^3.50.0",
     "minimatch": "^11.0.8",
     "next": "^16.4.6",

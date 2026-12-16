@@ -1,6 +1,6 @@
 {
-  "theme_color": "#8936FF",
-  "background_color": "#2EC6FE",
+  "theme_color": "#211f20",
+  "background_color": "#211f20",
   "icons": [
     {
       "purpose": "maskable",
@@ -21,7 +21,7 @@
   "lang": "en-GB",
   "short_name": "Wedding Race",
   "name": "Wedding Race",
-  "start_url": "https://wedding-race.com/",
-  "scope": "https://wedding-race.com/",
-  "description": "The Wedding of the Races"
+  "start_url": "/",
+  "scope": "/",
+  "description": "Laura and Cam’s wedding films, photographs and mini-moon."
 }
