@@ -70,7 +70,7 @@ export default function HomePage() {
             ))}
           </div>
           <p className={styles.credit}>
-            Wedding videos by Molly Hawker of{" "}
+            Filmed by Molly Hawker of{" "}
             <a href="https://www.everymomentcaptured.co.uk/">
               Every Moment Captured
             </a>
