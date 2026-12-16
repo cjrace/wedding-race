@@ -136,6 +136,9 @@
   position: relative;
   height: auto;
   aspect-ratio: 16/9;
+  /* Keep films within 90% of the screen height, such as on a phone held sideways. */
+  max-width: 160svh;
+  margin-inline: auto;
   background: #141214;
 }
 .poster {
@@ -158,7 +161,6 @@
   grid-template-rows: minmax(0, 1fr);
   aspect-ratio: 27 / 16;
   max-width: 135svh;
-  margin-inline: auto;
   overflow: hidden;
 }
 .portrait > * {

@@ -13,6 +13,7 @@ import "@/styles/global.css";
 const description = "Laura and Cam’s wedding films, photographs and mini-moon.";
 
 export const metadata: Metadata = {
+  metadataBase: "https://www.wedding-race.com",
   title: "Wedding Race",
   description,
   robots: { index: false, follow: false },
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Wedding Race",
   },
+  twitter: { card: "summary_large_image" },
   icons: { icon: "/favicon.svg", apple: "/icon512_rounded.png" },
   manifest: "/site.webmanifest",
 };

@@ -77,6 +77,26 @@ test("shows the closing page and the two distinct albums", async ({ page }) => {
   ).toBe(true);
 });
 
+test("shared links show the preview image", async ({ page, request }) => {
+  await page.goto("/");
+  const image = page.locator('meta[property="og:image"]');
+  await expect(image).toHaveAttribute("content", /^https?:.*opengraph-image/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    "content",
+    /^https?:.*opengraph-image/,
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    "content",
+    "summary_large_image",
+  );
+  const url = new URL((await image.getAttribute("content"))!);
+  const response = await request.get(url.pathname + url.search);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("image/jpeg");
+  // WhatsApp can drop larger preview images.
+  expect((await response.body()).length).toBeLessThan(300_000);
+});
+
 test("the shortcuts match the available sections in reading order", async ({
   page,
 }) => {
@@ -144,7 +164,7 @@ test("links to the four Google Photos video albums in wedding day order", async 
     .getByRole("link");
   const expected = [
     ["Getting ready 81 videos", "b92NuHKJ1XZ2dXYU7"],
-    ["Ceremony and reception 50 videos", "AEpwAW65nKqn8cb47"],
+    ["Ceremony and reception 307 videos", "AEpwAW65nKqn8cb47"],
     ["The speeches 4 videos", "uweqJsxL48PS24YE8"],
     ["First dance and cake cutting 2 videos", "tzQZgYkt353Zkkxj9"],
   ];
@@ -212,6 +232,25 @@ test("loads one film at a time and restores the previous cover", async ({
     if (previous) await expect(previous).toBeVisible();
     expect(await players.evaluate(size)).toEqual(cover);
     previous = button;
+  }
+});
+
+test("films fit the screen on a phone held sideways", async ({ page }) => {
+  for (const viewport of [
+    { width: 667, height: 375 },
+    { width: 844, height: 390 },
+    { width: 932, height: 430 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    for (const film of await page
+      .getByRole("button", { name: /^Play / })
+      .all()) {
+      await film.scrollIntoViewIfNeeded();
+      const box = (await film.boundingBox())!;
+      expect(box.height).toBeLessThanOrEqual(viewport.height * 0.9 + 1);
+      expect(box.width).toBeLessThanOrEqual(viewport.width);
+    }
   }
 });
 

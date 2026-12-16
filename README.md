@@ -25,6 +25,10 @@ The four video albums link directly to Google Photos. Their links, covers and vi
 
 For a vertical highlights film, set `HIGHLIGHTS_ORIENTATION=portrait`. Use three 9:16 frames from the clip. The centre frame is `highlights.webp`, with `highlights-left.webp` and `highlights-right.webp` either side on larger screens. For a horizontal replacement, set `HIGHLIGHTS_ORIENTATION=landscape` and use one 16:9 cover.
 
+## Link preview
+
+Social media and messaging apps show `app/opengraph-image.jpg` when someone shares the site. Keep it at 1200 × 630 pixels and under 300 KB, and update the description in `app/opengraph-image.alt.txt` if the picture changes.
+
 ## Tests
 
 Run `yarn test` to format the code, run ESLint and Jest, build the site and run Playwright. GitHub Actions uses test playback IDs and a mock player. Check the actual films in the Vercel preview before merging.
