@@ -22,7 +22,7 @@ Run `yarn test` after all changes. It formats files in place.
 
 The Next.js App Router builds the wedding homepage from `app/(home)/page.tsx`.
 
-- `app/(home)/_media.ts` selects films and the gallery at build time. See `.env.example` and the README for settings.
+- `app/(home)/_media.ts` selects the films at build time and lists the video albums. See `.env.example` and the README for settings.
 - `components/film.tsx` shares playback across the films. Keep all films in one `FilmGroup`.
 - `public/memories/` contains the cover images. Keep local MP4s in the ignored `public/preview/` folder.
 - `proxy.ts` redirects old invitation links to the homepage and removes guest details from the URL.

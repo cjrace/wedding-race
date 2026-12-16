@@ -3,7 +3,7 @@
 
 # Wedding Race
 
-Laura and Cam’s wedding films, albums and mini-moon. Old invitations redirect to the homepage. Anyone with the link can view it. The page asks search engines to leave it out of their results.
+Laura and Cam’s wedding films, albums and mini-moon. Old invitations redirect to the homepage. Anyone with the link can view it. The page asks search engines to leave it out of their results. The album links are also visible in this public repository, so anyone who finds them here can open the albums.
 
 ## Running locally
 

@@ -6,9 +6,9 @@
     "dev": "next dev",
     "build": "next build && node scripts/copy-standalone-assets.mjs",
     "start": "node .next/standalone/server.js",
-    "lint": "eslint app components proxy.ts",
+    "lint": "eslint app components styles types proxy.ts",
     "pretty": "prettier . --write",
-    "test": "prettier . --write && eslint app components proxy.ts && jest && yarn build && playwright test",
+    "test": "prettier . --write && eslint app components styles types proxy.ts && jest && yarn build && playwright test",
     "prepare": "husky"
   },
   "dependencies": {
