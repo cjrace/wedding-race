@@ -436,6 +436,10 @@ test.describe("analytics", () => {
       route.fulfill({ contentType: "text/html", body: "Player" }),
     );
     await page.goto("/", { waitUntil: "commit" });
+    // Only shown once the page is interactive; an earlier click would be lost
+    await expect(
+      page.getByRole("button", { name: "Confetti on the live site only" }),
+    ).toBeVisible();
     await page
       .getByRole("button", { name: /^Play / })
       .first()
