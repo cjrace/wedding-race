@@ -66,7 +66,7 @@ it("counts a click on something inside a link", () => {
 it("counts the videographer's credit link too, by hostname only", () => {
   const { getByRole } = renderPage();
   fireEvent.click(getByRole("link", { name: "Every Moment Captured" }));
-  expect(sent()).toEqual(["outbound:www.everymomentcaptured.co.uk"]);
+  expect(sent()).toEqual(["outbound:everymomentcaptured.co.uk"]);
 });
 
 it("does not count links within the page, or clicks that are not on a link", () => {

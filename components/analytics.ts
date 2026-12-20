@@ -66,14 +66,18 @@ export function trackEvent(name: AnalyticsEvent) {
 }
 
 // The event for a link to another site. Only the hostname is ever used: the
-// path, query and fragment are dropped. Links within the site, and anything
+// path, query and fragment are dropped, and so is a leading www. Links within the site, and anything
 // that is not a web link, are not counted.
 export function outboundEvent(href: string): AnalyticsEvent | undefined {
   try {
     const { protocol, hostname } = new URL(href, window.location.href);
     if (protocol !== "https:" && protocol !== "http:") return undefined;
-    if (hostname === window.location.hostname) return undefined;
-    const name = `outbound:${hostname}`;
+    // A leading www. is dropped so a site is one name however it is linked
+    const host = hostname.replace(/^www\./, "");
+    if (host === window.location.hostname.replace(/^www\./, "")) {
+      return undefined;
+    }
+    const name = `outbound:${host}`;
     return isAllowed(name) ? name : undefined;
   } catch {
     return undefined;

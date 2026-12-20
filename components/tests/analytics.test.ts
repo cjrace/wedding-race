@@ -75,7 +75,7 @@ describe("trackEvent", () => {
     const { trackEvent, flushQueuedEvents } = await load();
     trackEvent("film-play:wedding");
     trackEvent("outbound:photos.app.goo.gl");
-    trackEvent("outbound:www.everymomentcaptured.co.uk");
+    trackEvent("outbound:everymomentcaptured.co.uk");
 
     // Still waiting for the script, so flushing sends nothing
     flushQueuedEvents();
@@ -87,7 +87,7 @@ describe("trackEvent", () => {
     expect(paths()).toEqual([
       "film-play:wedding",
       "outbound:photos.app.goo.gl",
-      "outbound:www.everymomentcaptured.co.uk",
+      "outbound:everymomentcaptured.co.uk",
     ]);
   });
 
@@ -139,7 +139,7 @@ describe("outboundEvent", () => {
   it.each([
     [
       "https://www.everymomentcaptured.co.uk/",
-      "outbound:www.everymomentcaptured.co.uk",
+      "outbound:everymomentcaptured.co.uk",
     ],
     ["https://example.com:8443/a/b?c=d", "outbound:example.com"],
   ])("names %s by its hostname alone", async (href, name) => {

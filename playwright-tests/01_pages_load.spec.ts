@@ -399,7 +399,7 @@ test.describe("analytics", () => {
 
     // The videographer's credit counts too, by hostname only
     await page.getByRole("link", { name: "Every Moment Captured" }).click();
-    expected.push("outbound:www.everymomentcaptured.co.uk");
+    expected.push("outbound:everymomentcaptured.co.uk");
     await expect.poll(() => events(page)).toEqual(expected);
 
     // Links within the page send nothing
