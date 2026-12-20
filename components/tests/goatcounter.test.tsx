@@ -12,6 +12,8 @@ jest.mock("next/script", () => ({
 const count = jest.fn();
 
 beforeEach(() => {
+  // CI sets the endpoint for the whole job, so start each test without it
+  delete process.env.NEXT_PUBLIC_GOATCOUNTER_ENDPOINT;
   count.mockClear();
   window.goatcounter = { count };
   window.history.pushState({}, "", "/?invite=guest-details#films");
