@@ -35,7 +35,7 @@ Run `yarn test` to format the code, run ESLint and Jest, build the site and run 
 
 ## Analytics
 
-The page sends one GoatCounter page view per load, using the pathname alone. Query strings and fragments are never sent, so an old invitation link counts as a plain visit to `/`.
+The page sends one GoatCounter page view per load, using the pathname alone. GoatCounter's script also sends any query string, but `proxy.ts` removes it from old invitation links, so one counts as a plain visit to `/`. Fragments are never sent.
 
 Film plays, confetti presses and link clicks are counted as events, through `trackEvent` in `components/analytics.ts`. It sends only the fixed names in its allowed list, so nothing variable (playback IDs, full links, paths or query strings) goes into one:
 
