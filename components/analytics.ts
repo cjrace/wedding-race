@@ -65,7 +65,6 @@ function scriptReady() {
 }
 
 // GoatCounter counts a repeat from the same visit only once, unless told to
-// GoatCounter counts a repeat from the same visit only once, unless told to
 // skip sessions, so every event asks for that. Analytics must never get in the
 // way, so any failure is ignored.
 function send(name: AnalyticsEvent) {
@@ -95,8 +94,8 @@ export function trackEvent(name: AnalyticsEvent) {
 }
 
 // The event for a link to another site. Only the hostname is ever used: the
-// path, query and fragment are dropped, and so is a leading www. Links within the site, and anything
-// that is not a web link, are not counted.
+// path, query and fragment are dropped, and so is a leading www. Links within
+// the site, and anything that is not a web link, are not counted.
 export function outboundEvent(href: string): AnalyticsEvent | undefined {
   try {
     const { protocol, hostname } = new URL(href, window.location.href);
