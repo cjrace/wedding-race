@@ -418,6 +418,26 @@ test.describe("analytics", () => {
     expect(await events(page)).toEqual(expected);
   });
 
+  test("a middle-click on an album is counted, a right-click is not", async ({
+    page,
+    context,
+  }) => {
+    await stubGoatCounter(page);
+    // The middle-click opens the album in a new tab, which must not reach Google
+    await context.route("https://photos.app.goo.gl/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "Album" }),
+    );
+    await page.goto("/");
+    await expect.poll(() => hits(page)).toEqual(["/"]);
+
+    const album = page.getByRole("link", { name: /The wedding album/ });
+    await album.click({ button: "right" });
+    await album.click({ button: "middle" });
+    await expect
+      .poll(() => events(page))
+      .toEqual(["outbound:photos.app.goo.gl"]);
+  });
+
   test("a play before the script has loaded is sent once it has", async ({
     page,
   }) => {

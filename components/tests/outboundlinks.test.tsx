@@ -69,6 +69,24 @@ it("counts the videographer's credit link too, by hostname only", () => {
   expect(sent()).toEqual(["outbound:everymomentcaptured.co.uk"]);
 });
 
+const auxClick = (element: Element, button: number) =>
+  fireEvent(
+    element,
+    new MouseEvent("auxclick", { bubbles: true, cancelable: true, button }),
+  );
+
+it("counts a middle-click, which opens the link in a new tab", () => {
+  const { getByRole } = renderPage();
+  auxClick(getByRole("link", { name: /The wedding album/ }), 1);
+  expect(sent()).toEqual(["outbound:photos.app.goo.gl"]);
+});
+
+it("does not count a right-click on a link", () => {
+  const { getByRole } = renderPage();
+  auxClick(getByRole("link", { name: /The wedding album/ }), 2);
+  expect(count).not.toHaveBeenCalled();
+});
+
 it("does not count links within the page, or clicks that are not on a link", () => {
   const { getByRole } = renderPage();
   fireEvent.click(getByRole("link", { name: "Snippets" }));
@@ -82,5 +100,6 @@ it("stops listening when removed", () => {
   unmount();
   document.body.append(link);
   fireEvent.click(link);
+  auxClick(link, 1);
   expect(count).not.toHaveBeenCalled();
 });
