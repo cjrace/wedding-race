@@ -63,9 +63,14 @@ it("counts a click on something inside a link", () => {
   expect(sent()).toEqual(["outbound:photos.app.goo.gl"]);
 });
 
-it("does not count other links, or clicks that are not on a link", () => {
+it("counts the videographer's credit link too, by hostname only", () => {
   const { getByRole } = renderPage();
   fireEvent.click(getByRole("link", { name: "Every Moment Captured" }));
+  expect(sent()).toEqual(["outbound:www.everymomentcaptured.co.uk"]);
+});
+
+it("does not count links within the page, or clicks that are not on a link", () => {
+  const { getByRole } = renderPage();
   fireEvent.click(getByRole("link", { name: "Snippets" }));
   fireEvent.click(getByRole("heading", { level: 1 }));
   expect(count).not.toHaveBeenCalled();

@@ -371,7 +371,7 @@ test.describe("analytics", () => {
     expect(await hits(page)).toEqual(["/"]);
   });
 
-  test("following an album or the photography credit sends the hostname only", async ({
+  test("following an album or a credit link sends the hostname only", async ({
     page,
   }) => {
     await stubGoatCounter(page);
@@ -397,8 +397,12 @@ test.describe("analytics", () => {
     expected.push("outbound:scottcarneyphotography.com");
     await expect.poll(() => events(page)).toEqual(expected);
 
-    // Links that are not in the list, and links within the page, send nothing
+    // The videographer's credit counts too, by hostname only
     await page.getByRole("link", { name: "Every Moment Captured" }).click();
+    expected.push("outbound:www.everymomentcaptured.co.uk");
+    await expect.poll(() => events(page)).toEqual(expected);
+
+    // Links within the page send nothing
     await page.getByRole("link", { name: "Albums", exact: true }).click();
     expect(await events(page)).toEqual(expected);
   });

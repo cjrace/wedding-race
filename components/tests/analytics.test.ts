@@ -26,7 +26,7 @@ describe("The allowed events", () => {
   it("are lower-case, hyphenated, shaped area:detail and unique", async () => {
     const { ALLOWED_EVENTS } = await load();
     for (const name of ALLOWED_EVENTS) {
-      expect(name).toMatch(/^[a-z]+(-[a-z]+)*:[a-z0-9]+([.-][a-z0-9]+)*$/);
+      expect(name).toMatch(/^[a-z]+(-[a-z]+)*:[a-z]+(-[a-z]+)*$/);
     }
     expect(new Set(ALLOWED_EVENTS).size).toBe(ALLOWED_EVENTS.length);
   });
@@ -56,8 +56,11 @@ describe("trackEvent", () => {
     const { trackEvent, flushQueuedEvents } = await load();
     for (const name of [
       "film-play:abc123-playback-id",
-      "outbound:example.com",
+      "outbound:",
       "outbound:photos.app.goo.gl/b92NuHKJ1XZ2dXYU7",
+      "outbound:photos.app.goo.gl?invite=private",
+      "outbound:bad host",
+      "outbound:Example.com",
       "/film-play:wedding",
       "",
     ]) {
@@ -72,6 +75,7 @@ describe("trackEvent", () => {
     const { trackEvent, flushQueuedEvents } = await load();
     trackEvent("film-play:wedding");
     trackEvent("outbound:photos.app.goo.gl");
+    trackEvent("outbound:www.everymomentcaptured.co.uk");
 
     // Still waiting for the script, so flushing sends nothing
     flushQueuedEvents();
@@ -83,6 +87,7 @@ describe("trackEvent", () => {
     expect(paths()).toEqual([
       "film-play:wedding",
       "outbound:photos.app.goo.gl",
+      "outbound:www.everymomentcaptured.co.uk",
     ]);
   });
 
@@ -132,8 +137,17 @@ describe("outboundEvent", () => {
   });
 
   it.each([
-    "https://www.everymomentcaptured.co.uk/",
-    "https://example.com/",
+    [
+      "https://www.everymomentcaptured.co.uk/",
+      "outbound:www.everymomentcaptured.co.uk",
+    ],
+    ["https://example.com:8443/a/b?c=d", "outbound:example.com"],
+  ])("names %s by its hostname alone", async (href, name) => {
+    const { outboundEvent } = await load();
+    expect(outboundEvent(href)).toBe(name);
+  });
+
+  it.each([
     "mailto:laura@example.com",
     "tel:01234",
     "javascript:void(0)",

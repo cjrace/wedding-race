@@ -2,8 +2,9 @@
 // sent by goatcounter.tsx; see the README's Analytics section for the rules.
 //
 // An event is a fixed name from the list below, with nothing variable in it:
-// no playback IDs, URLs, paths or query strings. Names are lower-case,
-// hyphenated and shaped area:detail.
+// no playback IDs, URLs, paths or query strings. Names are lower-case and
+// shaped area:detail. The one open part is outbound:<hostname>, where the
+// hostname of a link to another site is checked against a strict pattern.
 
 declare global {
   interface Window {
@@ -19,13 +20,14 @@ export const ALLOWED_EVENTS = [
   "film-play:wedding",
   "film-play:mini-moon",
   "film-play:highlights",
-  // A link to another site was followed. The hostname only, for the albums
-  // and the photographer's credit
-  "outbound:photos.app.goo.gl",
-  "outbound:scottcarneyphotography.com",
 ] as const;
 
-export type AnalyticsEvent = (typeof ALLOWED_EVENTS)[number];
+// A link to another site was followed: the hostname only, never the path
+export type OutboundEvent = `outbound:${string}`;
+export type AnalyticsEvent = (typeof ALLOWED_EVENTS)[number] | OutboundEvent;
+
+// Letters, digits, dots and hyphens only, so nothing but a hostname fits
+const HOSTNAME = /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/;
 
 // If GoatCounter's script is blocked or slow, events wait here and are sent
 // when it loads. The cap stops the list growing for ever if it never does.
@@ -33,7 +35,8 @@ const MAX_QUEUED = 20;
 let queued: AnalyticsEvent[] = [];
 
 function isAllowed(name: string): name is AnalyticsEvent {
-  return (ALLOWED_EVENTS as readonly string[]).includes(name);
+  if ((ALLOWED_EVENTS as readonly string[]).includes(name)) return true;
+  return name.startsWith("outbound:") && HOSTNAME.test(name.slice(9));
 }
 
 function scriptReady() {
@@ -62,8 +65,9 @@ export function trackEvent(name: AnalyticsEvent) {
   }
 }
 
-// The event for a link to another site, if it is one that is counted. Only the
-// hostname is ever used: the path, query and fragment are dropped.
+// The event for a link to another site. Only the hostname is ever used: the
+// path, query and fragment are dropped. Links within the site, and anything
+// that is not a web link, are not counted.
 export function outboundEvent(href: string): AnalyticsEvent | undefined {
   try {
     const { protocol, hostname } = new URL(href, window.location.href);

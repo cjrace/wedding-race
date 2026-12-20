@@ -3,10 +3,9 @@
 import { useEffect } from "react";
 import { outboundEvent, trackEvent } from "@/components/analytics";
 
-// Counts a click on a link to one of the sites in the allowed list, such as
-// the Google Photos albums. One listener covers every link on the page, and
-// only the hostname is ever used. Other links, including mailto: ones, are
-// not counted.
+// Counts a click on a link to another site, such as the Google Photos albums.
+// One listener covers every link on the page, and only the hostname is ever
+// used. Links within the site, including mailto: ones, are not counted.
 export default function OutboundLinks() {
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
