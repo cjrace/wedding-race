@@ -34,7 +34,7 @@ function renderPage() {
 
 const sent = () => count.mock.calls.map(([vars]) => vars.path as string);
 
-it("counts each of the six Google Photos albums once, by hostname only", () => {
+it("counts each of the six Google Photos albums by its own name, never its link", () => {
   const { container } = renderPage();
   const albums = container.querySelectorAll<HTMLAnchorElement>(
     'a[href^="https://photos.app.goo.gl/"]',
@@ -44,8 +44,23 @@ it("counts each of the six Google Photos albums once, by hostname only", () => {
     fireEvent.click(album);
     expect(sent()).toHaveLength(index + 1);
   });
-  expect(new Set(sent())).toEqual(new Set(["outbound:photos.app.goo.gl"]));
+  expect(sent()).toEqual([
+    "album-open:getting-ready",
+    "album-open:ceremony-and-reception",
+    "album-open:speeches",
+    "album-open:first-dance",
+    "album-open:wedding-album",
+    "album-open:through-your-eyes",
+  ]);
   expect(JSON.stringify(count.mock.calls)).not.toMatch(/b92Nu|gc5vda|\?|\/\//);
+});
+
+it("ignores a name that is not on the allowed list", () => {
+  const { getByRole } = renderPage();
+  const link = getByRole("link", { name: /The wedding album/ });
+  link.dataset.event = "album-open:gc5vda";
+  fireEvent.click(link);
+  expect(sent()).toEqual(["outbound:photos.app.goo.gl"]);
 });
 
 it("counts the photographer's credit link as its hostname", () => {
@@ -60,7 +75,7 @@ it("counts a click on something inside a link", () => {
   const { getByRole } = renderPage();
   const link = getByRole("link", { name: /The wedding album/ });
   fireEvent.click(link.querySelector("h3")!);
-  expect(sent()).toEqual(["outbound:photos.app.goo.gl"]);
+  expect(sent()).toEqual(["album-open:wedding-album"]);
 });
 
 it("counts the videographer's credit link too, by hostname only", () => {
@@ -78,7 +93,7 @@ const auxClick = (element: Element, button: number) =>
 it("counts a middle-click, which opens the link in a new tab", () => {
   const { getByRole } = renderPage();
   auxClick(getByRole("link", { name: /The wedding album/ }), 1);
-  expect(sent()).toEqual(["outbound:photos.app.goo.gl"]);
+  expect(sent()).toEqual(["album-open:wedding-album"]);
 });
 
 it("does not count a right-click on a link", () => {

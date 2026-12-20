@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import type { AlbumEvent } from "@/components/analytics";
 import type { FilmProps } from "@/components/film";
 
 function slideshow(
@@ -35,29 +36,39 @@ export function weddingHighlights(
   };
 }
 
-export const videoAlbums = [
+export const videoAlbums: {
+  title: string;
+  cover: string;
+  description: string;
+  link: string;
+  event: AlbumEvent;
+}[] = [
   {
     title: "Getting ready",
     cover: "/memories/getting-ready.jpg",
     description: "81 snippets",
     link: "https://photos.app.goo.gl/b92NuHKJ1XZ2dXYU7",
+    event: "album-open:getting-ready",
   },
   {
     title: "Ceremony and reception",
     cover: "/memories/ceremony.jpg",
     description: "307 snippets",
     link: "https://photos.app.goo.gl/AEpwAW65nKqn8cb47",
+    event: "album-open:ceremony-and-reception",
   },
   {
     title: "The speeches",
     cover: "/memories/speeches.jpg",
     description: "4 videos",
     link: "https://photos.app.goo.gl/uweqJsxL48PS24YE8",
+    event: "album-open:speeches",
   },
   {
     title: "First dance and cake cutting",
     cover: "/memories/first-dance.jpg",
     description: "2 videos",
     link: "https://photos.app.goo.gl/tzQZgYkt353Zkkxj9",
+    event: "album-open:first-dance",
   },
 ];

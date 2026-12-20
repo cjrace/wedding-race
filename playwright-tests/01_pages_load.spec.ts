@@ -382,7 +382,7 @@ test.describe("analytics", () => {
       .toEqual(["confetti:throw", "confetti:throw"]);
   });
 
-  test("following an album or a credit link sends the hostname only", async ({
+  test("following an album sends its fixed name, and a credit link its hostname", async ({
     page,
   }) => {
     await stubGoatCounter(page);
@@ -394,14 +394,19 @@ test.describe("analytics", () => {
     const videoAlbums = page
       .getByRole("group", { name: /Google Photos/ })
       .getByRole("link");
-    for (let index = 0; index < 4; index++) {
+    for (const [index, name] of [
+      "album-open:getting-ready",
+      "album-open:ceremony-and-reception",
+      "album-open:speeches",
+      "album-open:first-dance",
+    ].entries()) {
       await videoAlbums.nth(index).click();
-      expected.push("outbound:photos.app.goo.gl");
+      expected.push(name);
     }
     const photos = page.getByRole("region", { name: "The photographs" });
     await photos.getByRole("link", { name: /The wedding album/ }).click();
     await photos.getByRole("link", { name: /Through your eyes/ }).click();
-    expected.push("outbound:photos.app.goo.gl", "outbound:photos.app.goo.gl");
+    expected.push("album-open:wedding-album", "album-open:through-your-eyes");
     await photos
       .getByRole("link", { name: "Scott Carney Photography" })
       .click();
@@ -433,9 +438,7 @@ test.describe("analytics", () => {
     const album = page.getByRole("link", { name: /The wedding album/ });
     await album.click({ button: "right" });
     await album.click({ button: "middle" });
-    await expect
-      .poll(() => events(page))
-      .toEqual(["outbound:photos.app.goo.gl"]);
+    await expect.poll(() => events(page)).toEqual(["album-open:wedding-album"]);
   });
 
   test("a play before the script has loaded is sent once it has", async ({

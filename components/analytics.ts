@@ -27,11 +27,21 @@ export const ALLOWED_EVENTS = [
   "film-play:highlights",
   // The confetti button was pressed
   "confetti:throw",
+  // A Google Photos album was opened. Named here because the albums' links are
+  // private, so they must never be sent
+  "album-open:getting-ready",
+  "album-open:ceremony-and-reception",
+  "album-open:speeches",
+  "album-open:first-dance",
+  "album-open:wedding-album",
+  "album-open:through-your-eyes",
 ] as const;
 
 // A link to another site was followed: the hostname only, never the path
 export type OutboundEvent = `outbound:${string}`;
-export type AnalyticsEvent = (typeof ALLOWED_EVENTS)[number] | OutboundEvent;
+export type FixedEvent = (typeof ALLOWED_EVENTS)[number];
+export type AlbumEvent = Extract<FixedEvent, `album-open:${string}`>;
+export type AnalyticsEvent = FixedEvent | OutboundEvent;
 
 // Letters, digits, dots and hyphens only, so nothing but a hostname fits
 const HOSTNAME = /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/;
@@ -41,8 +51,12 @@ const HOSTNAME = /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/;
 const MAX_QUEUED = 20;
 let queued: AnalyticsEvent[] = [];
 
+export function isFixedEvent(name: string): name is FixedEvent {
+  return (ALLOWED_EVENTS as readonly string[]).includes(name);
+}
+
 function isAllowed(name: string): name is AnalyticsEvent {
-  if ((ALLOWED_EVENTS as readonly string[]).includes(name)) return true;
+  if (isFixedEvent(name)) return true;
   return name.startsWith("outbound:") && HOSTNAME.test(name.slice(9));
 }
 
