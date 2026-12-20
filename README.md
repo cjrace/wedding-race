@@ -33,6 +33,14 @@ Social media and messaging apps show `app/opengraph-image.jpg` when someone shar
 
 Run `yarn test` to format the code, run ESLint and Jest, build the site and run Playwright. GitHub Actions uses test playback IDs and a mock player. Check the actual films in the Vercel preview before merging.
 
+## Analytics
+
+The page sends one GoatCounter page view per load, using the pathname alone. Query strings and fragments are never sent, so an old invitation link counts as a plain visit to `/`. No film plays or link clicks are recorded.
+
+Set `NEXT_PUBLIC_GOATCOUNTER_ENDPOINT` (for example `https://<site-code>.goatcounter.com/count`) in Vercel for Production only. Without it, previews, local builds and the default test run send nothing. CI sets a fake endpoint so the Playwright tests can check the page views against a stubbed script.
+
+Keep individual pageview collection off in GoatCounter. Once a month, download the full aggregate JSON ZIP from the site's settings and save it in a private folder outside this repository, named by site and export date.
+
 ## Deployment
 
 Vercel deploys pushes to `main` to https://www.wedding-race.com/. Check the confetti button on the live site as it only works on the wedding domain.

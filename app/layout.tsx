@@ -6,6 +6,7 @@ import {
 } from "@mantine/core";
 import type { Metadata } from "next";
 import BackToTop from "@/components/backtotop";
+import GoatCounter from "@/components/goatcounter";
 import skip from "@/styles/skip.module.css";
 import theme from "@/styles/theme";
 import "@/styles/global.css";
@@ -49,6 +50,7 @@ export default function RootLayout({
           <main id="main">{children}</main>
           <BackToTop />
         </MantineProvider>
+        <GoatCounter />
       </body>
     </html>
   );
