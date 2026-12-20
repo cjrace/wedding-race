@@ -18,6 +18,8 @@ jobs:
       HIGHLIGHTS_PLAYBACK_ID: test-highlights
       HIGHLIGHTS_DURATION: "3:33"
       HIGHLIGHTS_ORIENTATION: portrait
+      # Makes the build send page views, which the tests catch and stub.
+      NEXT_PUBLIC_GOATCOUNTER_ENDPOINT: https://test.goatcounter.example/count
 
     steps:
       - uses: actions/checkout@v4

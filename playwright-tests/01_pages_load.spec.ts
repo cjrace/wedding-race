@@ -28,6 +28,13 @@ async function openWeddingSite(page: Page) {
   await page.goto(origin);
 }
 
+test.beforeEach(async ({ page }) => {
+  // Keep the test build from reaching the real GoatCounter script.
+  await page.route("https://gc.zgo.at/count.js", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
+});
+
 test.afterEach(async ({ page }) => {
   // Let any outstanding local responses finish before Playwright closes the page.
   await page.unrouteAll({ behavior: "wait" });
@@ -279,4 +286,43 @@ test("the old APIs no longer accept submissions", async ({ request }) => {
     const response = await request.post("/api/" + path, { data: {} });
     expect([404, 405]).toContain(response.status());
   }
+});
+
+test.describe("page view analytics", () => {
+  // The build only includes GoatCounter when this is set (CI sets it).
+  test.skip(
+    !process.env.NEXT_PUBLIC_GOATCOUNTER_ENDPOINT,
+    "build has no GoatCounter endpoint",
+  );
+
+  async function stubGoatCounter(page: Page) {
+    await page.route("https://gc.zgo.at/count.js", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: "window.goatcounter = { count(v) { (window.__hits ||= []).push(v.path); } };",
+      }),
+    );
+  }
+
+  const hits = (page: Page) =>
+    page.evaluate(
+      () => (window as unknown as { __hits?: string[] }).__hits ?? [],
+    );
+
+  test("counts the homepage once, without the query string", async ({
+    page,
+  }) => {
+    await stubGoatCounter(page);
+    await page.goto("/?invite=guest-details#videos");
+    await expect.poll(() => hits(page)).toEqual(["/"]);
+  });
+
+  test("an old invitation link counts as the clean homepage only", async ({
+    page,
+  }) => {
+    await stubGoatCounter(page);
+    await page.goto("/rsvp?invite=guest-details");
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(() => hits(page)).toEqual(["/"]);
+  });
 });
