@@ -41,6 +41,7 @@ describe("trackEvent", () => {
       path: "film-play:wedding",
       title: "film-play:wedding",
       event: true,
+      no_session: true,
     });
   });
 
@@ -52,6 +53,17 @@ describe("trackEvent", () => {
     expect(count).toHaveBeenLastCalledWith({
       path: "confetti:throw",
       title: "confetti:throw",
+      event: true,
+      no_session: true,
+    });
+  });
+
+  it("asks for every outbound link click to be counted", async () => {
+    const { trackEvent } = await load();
+    trackEvent("outbound:photos.app.goo.gl");
+    expect(count).toHaveBeenCalledWith({
+      path: "outbound:photos.app.goo.gl",
+      title: "outbound:photos.app.goo.gl",
       event: true,
       no_session: true,
     });

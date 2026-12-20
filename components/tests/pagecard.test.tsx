@@ -12,6 +12,7 @@ it.each(covers.map((images) => ({ images })))(
         title="Our photos"
         description="Open the album"
         link="https://example.com"
+        event="album-open:speeches"
       />,
     );
     const link = getByRole("link", { name: "Our photos Open the album" });

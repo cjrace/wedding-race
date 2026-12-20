@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { IconArrowUpRight } from "@tabler/icons-react";
+import type { AlbumEvent } from "@/components/analytics";
 import styles from "@/styles/homepage.module.css";
 
 export type Pictures = [string] | [string, string, string];
@@ -9,6 +10,8 @@ interface PageCardProps {
   title: string;
   description: string;
   link: string;
+  // The name counted when the album is opened, as its link is private
+  event: AlbumEvent;
 }
 
 export default function PageCard({
@@ -16,10 +19,11 @@ export default function PageCard({
   title,
   description,
   link,
+  event,
 }: PageCardProps) {
   const single = images.length === 1;
   return (
-    <a className={styles.card} href={link}>
+    <a className={styles.card} href={link} data-event={event}>
       <div className={single ? styles.albumCover : styles.collage}>
         {images.map((image, index) => (
           <div key={image}>

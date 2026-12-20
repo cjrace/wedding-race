@@ -59,13 +59,14 @@ export default function HomePage() {
             role="group"
             aria-labelledby="video-albums"
           >
-            {videoAlbums.map(({ title, link, cover, description }) => (
+            {videoAlbums.map(({ title, link, cover, description, event }) => (
               <PageCard
                 key={link}
                 title={title}
                 link={link}
                 images={[cover]}
                 description={description}
+                event={event}
               />
             ))}
           </div>
@@ -104,6 +105,7 @@ export default function HomePage() {
                 title="The wedding album"
                 description="View the official photos on Google Photos"
                 link="https://photos.app.goo.gl/gc5vdaCYwy3npfW78"
+                event="album-open:wedding-album"
               />
               <PhotographyCredit />
             </div>
@@ -117,6 +119,7 @@ export default function HomePage() {
                 title="Through your eyes"
                 description="See everyone’s photos and add yours on Google Photos"
                 link="https://photos.app.goo.gl/GvyQND53UQbxKsAA6"
+                event="album-open:through-your-eyes"
               />
             </div>
           </div>

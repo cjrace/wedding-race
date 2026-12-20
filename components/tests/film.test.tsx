@@ -100,6 +100,7 @@ describe("film play events", () => {
       path: "film-play:wedding",
       title: "film-play:wedding",
       event: true,
+      no_session: true,
     });
 
     fireEvent.click(getByRole("button", { name: /Play Our mini-moon/ }));
@@ -108,6 +109,7 @@ describe("film play events", () => {
       path: "film-play:mini-moon",
       title: "film-play:mini-moon",
       event: true,
+      no_session: true,
     });
     expect(JSON.stringify(count.mock.calls)).not.toMatch(/abc123|trip456/);
   });
