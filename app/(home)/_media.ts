@@ -23,6 +23,7 @@ export function weddingHighlights(
   const { HIGHLIGHTS_PLAYBACK_ID, HIGHLIGHTS_DURATION } = env;
   if (!HIGHLIGHTS_PLAYBACK_ID || !HIGHLIGHTS_DURATION) return;
   return {
+    name: "highlights",
     title: "Wedding highlights",
     poster: "/memories/highlights.webp",
     portraitStills:

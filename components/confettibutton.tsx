@@ -5,6 +5,7 @@ import Script from "next/script";
 import { Button } from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
 import { IconConfetti } from "@tabler/icons-react";
+import { trackEvent } from "@/components/analytics";
 
 export default function ConfettiButton() {
   const mounted = useMounted();
@@ -21,6 +22,7 @@ export default function ConfettiButton() {
 
   function celebrate() {
     setCelebrating(true);
+    trackEvent("confetti:throw");
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       window.ConfettiPage.play();
     }

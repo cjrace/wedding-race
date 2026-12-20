@@ -1,13 +1,7 @@
 "use client";
 
 import Script from "next/script";
-
-declare global {
-  interface Window {
-    // eslint-disable-next-line no-unused-vars
-    goatcounter?: { count: (vars: { path: string }) => void };
-  }
-}
+import { flushQueuedEvents } from "@/components/analytics";
 
 // One page view per load, sent by hand so the path is the pathname alone: no
 // query string or fragment, so nothing from an old invitation link is kept.
@@ -21,9 +15,10 @@ export default function GoatCounter() {
       strategy="afterInteractive"
       data-goatcounter={endpoint}
       data-goatcounter-settings='{"no_onload":true}'
-      onReady={() =>
-        window.goatcounter?.count({ path: window.location.pathname })
-      }
+      onReady={() => {
+        window.goatcounter?.count({ path: window.location.pathname });
+        flushQueuedEvents();
+      }}
     />
   );
 }

@@ -288,25 +288,39 @@ test("the old APIs no longer accept submissions", async ({ request }) => {
   }
 });
 
-test.describe("page view analytics", () => {
+test.describe("analytics", () => {
   // The build only includes GoatCounter when this is set (CI sets it).
   test.skip(
     !process.env.NEXT_PUBLIC_GOATCOUNTER_ENDPOINT,
     "build has no GoatCounter endpoint",
   );
 
+  // Stands in for GoatCounter's script. Page paths go in __hits and event
+  // names in __events, so each can be checked on its own.
+  const stub = `window.goatcounter = {
+    count(v) { (window[v.event ? "__events" : "__hits"] ||= []).push(v.path); },
+  };`;
+
   async function stubGoatCounter(page: Page) {
     await page.route("https://gc.zgo.at/count.js", (route) =>
-      route.fulfill({
-        contentType: "application/javascript",
-        body: "window.goatcounter = { count(v) { (window.__hits ||= []).push(v.path); } };",
-      }),
+      route.fulfill({ contentType: "application/javascript", body: stub }),
     );
   }
 
-  const hits = (page: Page) =>
+  const read = (page: Page, key: "__hits" | "__events") =>
     page.evaluate(
-      () => (window as unknown as { __hits?: string[] }).__hits ?? [],
+      (name) =>
+        (window as unknown as Record<string, string[] | undefined>)[name] ?? [],
+      key,
+    );
+  const hits = (page: Page) => read(page, "__hits");
+  const events = (page: Page) => read(page, "__events");
+
+  // Links would leave the page, and its record of what was sent with it, so
+  // stop them after the page's own listeners have run
+  const stayOnPage = (page: Page) =>
+    page.evaluate(() =>
+      document.addEventListener("click", (event) => event.preventDefault()),
     );
 
   test("counts the homepage once, without the query string", async ({
@@ -315,6 +329,7 @@ test.describe("page view analytics", () => {
     await stubGoatCounter(page);
     await page.goto("/?invite=guest-details#videos");
     await expect.poll(() => hits(page)).toEqual(["/"]);
+    expect(await events(page)).toEqual([]);
   });
 
   test("an old invitation link counts as the clean homepage only", async ({
@@ -324,5 +339,163 @@ test.describe("page view analytics", () => {
     await page.goto("/rsvp?invite=guest-details");
     await expect(page).toHaveURL(/\/$/);
     await expect.poll(() => hits(page)).toEqual(["/"]);
+  });
+
+  test("playing each film sends its fixed name, never the playback ID", async ({
+    page,
+  }) => {
+    await stubGoatCounter(page);
+    await page.route("https://player.mux.com/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "Player" }),
+    );
+    await page.goto("/");
+    await expect.poll(() => hits(page)).toEqual(["/"]);
+    expect(await events(page)).toEqual([]);
+
+    const films = [
+      ["Play Wedding highlights", "film-play:highlights"],
+      ["Play Our wedding day", "film-play:wedding"],
+      ["Play Our mini-moon", "film-play:mini-moon"],
+    ];
+    const expected: string[] = [];
+    for (const [label, name] of films) {
+      const button = page.getByRole("button", { name: new RegExp(label) });
+      if ((await button.count()) === 0) continue;
+      await button.click();
+      expected.push(name);
+      await expect.poll(() => events(page)).toEqual(expected);
+    }
+    expect(expected.length).toBeGreaterThan(0);
+    expect((await events(page)).join()).not.toMatch(/test-/);
+    // Playing sends no further page view
+    expect(await hits(page)).toEqual(["/"]);
+  });
+
+  test("every confetti press is counted", async ({ page }) => {
+    await stubGoatCounter(page);
+    await openWeddingSite(page);
+    await expect.poll(() => hits(page)).toEqual(["/"]);
+    await page.getByRole("button", { name: /confetti/i }).click();
+    await page.getByRole("button", { name: "Another handful!" }).click();
+    await expect
+      .poll(() => events(page))
+      .toEqual(["confetti:throw", "confetti:throw"]);
+  });
+
+  test("following an album or a credit link sends the hostname only", async ({
+    page,
+  }) => {
+    await stubGoatCounter(page);
+    await page.goto("/");
+    await expect.poll(() => hits(page)).toEqual(["/"]);
+    await stayOnPage(page);
+
+    const expected: string[] = [];
+    const videoAlbums = page
+      .getByRole("group", { name: /Google Photos/ })
+      .getByRole("link");
+    for (let index = 0; index < 4; index++) {
+      await videoAlbums.nth(index).click();
+      expected.push("outbound:photos.app.goo.gl");
+    }
+    const photos = page.getByRole("region", { name: "The photographs" });
+    await photos.getByRole("link", { name: /The wedding album/ }).click();
+    await photos.getByRole("link", { name: /Through your eyes/ }).click();
+    expected.push("outbound:photos.app.goo.gl", "outbound:photos.app.goo.gl");
+    await photos
+      .getByRole("link", { name: "Scott Carney Photography" })
+      .click();
+    expected.push("outbound:scottcarneyphotography.com");
+    await expect.poll(() => events(page)).toEqual(expected);
+
+    // The videographer's credit counts too, by hostname only
+    await page.getByRole("link", { name: "Every Moment Captured" }).click();
+    expected.push("outbound:everymomentcaptured.co.uk");
+    await expect.poll(() => events(page)).toEqual(expected);
+
+    // Links within the page send nothing
+    await page.getByRole("link", { name: "Albums", exact: true }).click();
+    expect(await events(page)).toEqual(expected);
+  });
+
+  test("a middle-click on an album is counted, a right-click is not", async ({
+    page,
+    context,
+  }) => {
+    await stubGoatCounter(page);
+    // The middle-click opens the album in a new tab, which must not reach Google
+    await context.route("https://photos.app.goo.gl/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "Album" }),
+    );
+    await page.goto("/");
+    await expect.poll(() => hits(page)).toEqual(["/"]);
+
+    const album = page.getByRole("link", { name: /The wedding album/ });
+    await album.click({ button: "right" });
+    await album.click({ button: "middle" });
+    await expect
+      .poll(() => events(page))
+      .toEqual(["outbound:photos.app.goo.gl"]);
+  });
+
+  test("a play before the script has loaded is sent once it has", async ({
+    page,
+  }) => {
+    let release: () => void = () => undefined;
+    const loaded = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("https://gc.zgo.at/count.js", async (route) => {
+      await loaded;
+      await route.fulfill({
+        contentType: "application/javascript",
+        body: stub,
+      });
+    });
+    await page.route("https://player.mux.com/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "Player" }),
+    );
+    await page.goto("/", { waitUntil: "commit" });
+    // Only shown once the page is interactive; an earlier click would be lost
+    await expect(
+      page.getByRole("button", { name: "Confetti on the live site only" }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: /^Play / })
+      .first()
+      .click();
+    await expect(page.locator("iframe, video")).toHaveCount(1);
+    expect(await events(page)).toEqual([]);
+
+    release();
+    await expect.poll(() => events(page)).toHaveLength(1);
+    expect((await events(page))[0]).toMatch(/^film-play:/);
+    expect(await hits(page)).toEqual(["/"]);
+  });
+
+  test("a blocked script leaves the page working, with nothing sent", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.route("https://gc.zgo.at/count.js", (route) => route.abort());
+    await page.route("https://player.mux.com/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "Player" }),
+    );
+    await page.goto("/");
+    await page
+      .getByRole("button", { name: /^Play / })
+      .first()
+      .click();
+    await expect(page.locator("iframe, video")).toHaveCount(1);
+    await stayOnPage(page);
+    await page
+      .getByRole("group", { name: /Google Photos/ })
+      .getByRole("link")
+      .first()
+      .click();
+    expect(errors).toEqual([]);
+    expect(await events(page)).toEqual([]);
+    expect(await hits(page)).toEqual([]);
   });
 });

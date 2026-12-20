@@ -81,6 +81,7 @@ export default function HomePage() {
           <section aria-labelledby="our-day">
             <h2 id="our-day">Our wedding day in photos</h2>
             <Film
+              name="wedding"
               title="Our wedding day"
               duration="3:08"
               poster="/memories/wedding.webp"
@@ -125,6 +126,7 @@ export default function HomePage() {
           <h2 id="trip">Our mini-moon</h2>
           {miniMoon && (
             <Film
+              name="mini-moon"
               title="Our mini-moon"
               duration="2:42"
               poster="/memories/mini-moon.webp"

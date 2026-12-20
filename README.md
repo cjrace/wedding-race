@@ -35,7 +35,15 @@ Run `yarn test` to format the code, run ESLint and Jest, build the site and run 
 
 ## Analytics
 
-The page sends one GoatCounter page view per load, using the pathname alone. Query strings and fragments are never sent, so an old invitation link counts as a plain visit to `/`. No film plays or link clicks are recorded.
+The page sends one GoatCounter page view per load, using the pathname alone. Query strings and fragments are never sent, so an old invitation link counts as a plain visit to `/`.
+
+Film plays, confetti presses and link clicks are counted as events, through `trackEvent` in `components/analytics.ts`. It sends only the fixed names in its allowed list, so nothing variable (playback IDs, full links, paths or query strings) goes into one:
+
+- `film-play:wedding`, `film-play:mini-moon` and `film-play:highlights`, when a film's play button is pressed. Each `Film` takes a fixed `name` prop for this, because the `useId()` it uses to track playback changes between loads.
+- `confetti:throw`, when the confetti button is pressed. Every press is counted, even from the same visit.
+- `outbound:<hostname>` for a link to another site: `outbound:photos.app.goo.gl` for the four video albums and the two photo albums, `outbound:scottcarneyphotography.com` and `outbound:everymomentcaptured.co.uk` for the credits. `components/outboundlinks.tsx` listens for clicks and middle-clicks on the whole page, so any link added later is counted too. It uses the hostname alone, with any leading `www.` removed, checked against a strict pattern, and ignores links within the site and non-web links such as `mailto:`.
+
+An event sent before GoatCounter's script has loaded waits in a short queue and is sent after the page view. A blocked script is ignored. Like the page view, events send nothing unless the endpoint variable is set. GoatCounter's session handling counts a repeated event from the same visit only once, so read the film and link totals as roughly how many people did something. `confetti:throw` is sent with `no_session`, so its total is the number of presses.
 
 Set `NEXT_PUBLIC_GOATCOUNTER_ENDPOINT` (for example `https://<site-code>.goatcounter.com/count`) in Vercel for Production only. Without it, previews, local builds and the default test run send nothing. CI sets a fake endpoint so the Playwright tests can check the page views against a stubbed script.
 
