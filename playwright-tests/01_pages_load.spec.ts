@@ -371,6 +371,17 @@ test.describe("analytics", () => {
     expect(await hits(page)).toEqual(["/"]);
   });
 
+  test("every confetti press is counted", async ({ page }) => {
+    await stubGoatCounter(page);
+    await openWeddingSite(page);
+    await expect.poll(() => hits(page)).toEqual(["/"]);
+    await page.getByRole("button", { name: /confetti/i }).click();
+    await page.getByRole("button", { name: "Another handful!" }).click();
+    await expect
+      .poll(() => events(page))
+      .toEqual(["confetti:throw", "confetti:throw"]);
+  });
+
   test("following an album or a credit link sends the hostname only", async ({
     page,
   }) => {

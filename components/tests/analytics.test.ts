@@ -44,6 +44,19 @@ describe("trackEvent", () => {
     });
   });
 
+  it("asks for every confetti press to be counted", async () => {
+    const { trackEvent } = await load();
+    trackEvent("confetti:throw");
+    trackEvent("confetti:throw");
+    expect(count).toHaveBeenCalledTimes(2);
+    expect(count).toHaveBeenLastCalledWith({
+      path: "confetti:throw",
+      title: "confetti:throw",
+      event: true,
+      no_session: true,
+    });
+  });
+
   it("does nothing without the endpoint setting", async () => {
     delete process.env.NEXT_PUBLIC_GOATCOUNTER_ENDPOINT;
     const { trackEvent, flushQueuedEvents } = await load();

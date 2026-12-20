@@ -10,7 +10,12 @@ declare global {
   interface Window {
     goatcounter?: {
       // eslint-disable-next-line no-unused-vars
-      count: (vars: { path: string; title?: string; event?: boolean }) => void;
+      count: (vars: {
+        path: string;
+        title?: string;
+        event?: boolean;
+        no_session?: boolean;
+      }) => void;
     };
   }
 }
@@ -20,6 +25,8 @@ export const ALLOWED_EVENTS = [
   "film-play:wedding",
   "film-play:mini-moon",
   "film-play:highlights",
+  // The confetti button was pressed
+  "confetti:throw",
 ] as const;
 
 // A link to another site was followed: the hostname only, never the path
@@ -43,10 +50,19 @@ function scriptReady() {
   return typeof window.goatcounter?.count === "function";
 }
 
+// GoatCounter counts a repeat from the same visit only once, unless told to
+// skip sessions. These names are counted every time.
+const EVERY_TIME: readonly AnalyticsEvent[] = ["confetti:throw"];
+
 // Analytics must never get in the way, so any failure is ignored.
 function send(name: AnalyticsEvent) {
   try {
-    window.goatcounter?.count({ path: name, title: name, event: true });
+    window.goatcounter?.count({
+      path: name,
+      title: name,
+      event: true,
+      ...(EVERY_TIME.includes(name) && { no_session: true }),
+    });
   } catch {
     // A blocked or broken script is ignored
   }
