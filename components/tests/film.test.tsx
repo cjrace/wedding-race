@@ -3,6 +3,7 @@ import { render } from "../../test-utils";
 import Film, { FilmGroup } from "../film";
 import { weddingHighlights } from "@/app/(home)/_media";
 const props = {
+  name: "wedding" as const,
   title: "Our wedding day",
   duration: "3:08",
   poster: "/wedding.webp",
@@ -27,7 +28,12 @@ it("restores the previous cover when switching between a local preview and Mux",
   const { getByRole, container } = render(
     <FilmGroup>
       <Film {...props} source={{ file: "/preview/wedding.mp4" }} />
-      <Film {...props} title="Our mini-moon" source={{ playbackId: "trip" }} />
+      <Film
+        {...props}
+        name="mini-moon"
+        title="Our mini-moon"
+        source={{ playbackId: "trip" }}
+      />
     </FilmGroup>,
   );
   const wedding = () => getByRole("button", { name: /Play Our wedding day/ });
@@ -59,4 +65,61 @@ it("requires a playback ID and duration to show the highlights", () => {
   expect(
     weddingHighlights({ ...env, HIGHLIGHTS_DURATION: "" }),
   ).toBeUndefined();
+});
+
+describe("film play events", () => {
+  const count = jest.fn();
+  beforeEach(() => {
+    count.mockReset();
+    process.env.NEXT_PUBLIC_GOATCOUNTER_ENDPOINT =
+      "https://test.goatcounter.example/count";
+    window.goatcounter = { count };
+  });
+  afterEach(() => {
+    delete process.env.NEXT_PUBLIC_GOATCOUNTER_ENDPOINT;
+    delete window.goatcounter;
+  });
+
+  it("sends the film's fixed name once when it is played, and never the playback ID", () => {
+    const { getByRole } = render(
+      <FilmGroup>
+        <Film {...props} source={{ playbackId: "abc123" }} />
+        <Film
+          {...props}
+          name="mini-moon"
+          title="Our mini-moon"
+          source={{ playbackId: "trip456" }}
+        />
+      </FilmGroup>,
+    );
+    expect(count).not.toHaveBeenCalled();
+
+    fireEvent.click(getByRole("button", { name: /Play Our wedding day/ }));
+    expect(count).toHaveBeenCalledTimes(1);
+    expect(count).toHaveBeenCalledWith({
+      path: "film-play:wedding",
+      title: "film-play:wedding",
+      event: true,
+    });
+
+    fireEvent.click(getByRole("button", { name: /Play Our mini-moon/ }));
+    expect(count).toHaveBeenCalledTimes(2);
+    expect(count).toHaveBeenLastCalledWith({
+      path: "film-play:mini-moon",
+      title: "film-play:mini-moon",
+      event: true,
+    });
+    expect(JSON.stringify(count.mock.calls)).not.toMatch(/abc123|trip456/);
+  });
+
+  it("sends nothing without the endpoint setting", () => {
+    delete process.env.NEXT_PUBLIC_GOATCOUNTER_ENDPOINT;
+    const { getByRole } = render(
+      <FilmGroup>
+        <Film {...props} source={{ playbackId: "abc123" }} />
+      </FilmGroup>,
+    );
+    fireEvent.click(getByRole("button", { name: /Play Our wedding day/ }));
+    expect(count).not.toHaveBeenCalled();
+  });
 });

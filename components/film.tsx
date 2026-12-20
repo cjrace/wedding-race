@@ -10,9 +10,16 @@ import {
   type ReactNode,
 } from "react";
 import { IconPlayerPlayFilled } from "@tabler/icons-react";
+import { trackEvent } from "@/components/analytics";
 import styles from "@/styles/homepage.module.css";
 
+// A fixed name for each film, used only to count plays. It stays the same from
+// one load to the next, unlike the ID from useId, and is never the Mux
+// playback ID.
+export type FilmName = "wedding" | "mini-moon" | "highlights";
+
 export type FilmProps = {
+  name: FilmName;
   title: string;
   poster: string;
   portraitStills?: [string, string];
@@ -41,6 +48,7 @@ function SideStill({ src }: { src: string }) {
 }
 
 export default function Film({
+  name,
   title,
   poster,
   portraitStills,
@@ -62,7 +70,10 @@ export default function Film({
           className={styles.poster}
           type="button"
           aria-label={`Play ${title}, ${duration}`}
-          onClick={() => playback.play(id)}
+          onClick={() => {
+            playback.play(id);
+            trackEvent(`film-play:${name}`);
+          }}
         >
           <span className={styles.cover}>
             <Image

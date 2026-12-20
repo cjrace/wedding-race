@@ -7,6 +7,7 @@ import {
 import type { Metadata } from "next";
 import BackToTop from "@/components/backtotop";
 import GoatCounter from "@/components/goatcounter";
+import OutboundLinks from "@/components/outboundlinks";
 import skip from "@/styles/skip.module.css";
 import theme from "@/styles/theme";
 import "@/styles/global.css";
@@ -51,6 +52,7 @@ export default function RootLayout({
           <BackToTop />
         </MantineProvider>
         <GoatCounter />
+        <OutboundLinks />
       </body>
     </html>
   );
