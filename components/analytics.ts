@@ -51,17 +51,16 @@ function scriptReady() {
 }
 
 // GoatCounter counts a repeat from the same visit only once, unless told to
-// skip sessions. Film plays and confetti count every time; links do not.
-const EVERY_TIME: readonly string[] = ALLOWED_EVENTS;
-
-// Analytics must never get in the way, so any failure is ignored.
+// GoatCounter counts a repeat from the same visit only once, unless told to
+// skip sessions, so every event asks for that. Analytics must never get in the
+// way, so any failure is ignored.
 function send(name: AnalyticsEvent) {
   try {
     window.goatcounter?.count({
       path: name,
       title: name,
       event: true,
-      ...(EVERY_TIME.includes(name) && { no_session: true }),
+      no_session: true,
     });
   } catch {
     // A blocked or broken script is ignored
